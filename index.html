@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#24554f">
+  <meta name="description" content="ブラウザだけで使えるシンプルなメモ帳。テキスト形式（.txt）での保存と、メールアプリでの送信ができます。">
+  <title>シンプルメモ</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2324554f'/%3E%3Cpath d='M9 9h14v2H9zm0 6h14v2H9zm0 6h9v2H9z' fill='%23f6f5f0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand-title">シンプルメモ</h1>
+          <p class="brand-subtitle">入力内容はブラウザに自動保存されます</p>
+        </div>
+      </div>
+
+      <div class="header-meta" aria-live="polite">
+        <span id="save-status" class="status-badge">準備完了</span>
+      </div>
+    </header>
+
+    <main class="memo-card">
+      <div class="field-group title-group">
+        <label for="memo-title" class="sr-only">タイトル</label>
+        <input
+          type="text"
+          id="memo-title"
+          class="title-input"
+          placeholder="タイトル（任意・ファイル名や件名になります）"
+          autocomplete="off"
+          maxlength="120"
+        >
+      </div>
+
+      <div class="field-group body-group">
+        <label for="memo-body" class="sr-only">メモ本文</label>
+        <textarea
+          id="memo-body"
+          class="memo-textarea"
+          placeholder="ここにメモを入力してください…"
+          spellcheck="true"
+        ></textarea>
+      </div>
+
+      <div class="stats-row">
+        <span id="char-count">0 文字</span>
+        <span class="dot" aria-hidden="true">・</span>
+        <span id="line-count">0 行</span>
+        <span class="shortcut-hint">Ctrl / ⌘ + S で保存</span>
+      </div>
+    </main>
+
+    <section class="action-panel" aria-label="保存と送信の操作">
+      <div class="recipient-row">
+        <label for="mail-to" class="recipient-label">宛先メール（任意）</label>
+        <div class="recipient-input-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+          <input
+            type="email"
+            id="mail-to"
+            class="recipient-input"
+            placeholder="example@email.com（空欄でもメールアプリを開けます）"
+            autocomplete="email"
+            inputmode="email"
+          >
+        </div>
+        <p id="mail-error" class="field-error" role="alert" hidden></p>
+      </div>
+
+      <div class="button-grid">
+        <button type="button" id="btn-save" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>.txt で保存</span>
+        </button>
+
+        <button type="button" id="btn-mail" class="btn btn-accent">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+          <span>メールで送信</span>
+        </button>
+
+        <button type="button" id="btn-gmail" class="btn btn-gmail">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="m22 6-10 7L2 6"></path>
+          </svg>
+          <span>Gmailで開く</span>
+        </button>
+
+        <button type="button" id="btn-copy" class="btn btn-secondary">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>コピー</span>
+        </button>
+
+        <button type="button" id="btn-clear" class="btn btn-ghost">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+          <span>クリア</span>
+        </button>
+      </div>
+
+      <div id="clear-confirm" class="confirm-bar" role="region" aria-label="クリアの確認" hidden>
+        <p class="confirm-text">タイトルとメモ本文をすべて消去しますか？</p>
+        <div class="confirm-actions">
+          <button type="button" id="btn-clear-yes" class="btn btn-danger-sm">消去する</button>
+          <button type="button" id="btn-clear-no" class="btn btn-secondary-sm">キャンセル</button>
+        </div>
+      </div>
+
+      <p id="mail-warning" class="info-notice" hidden></p>
+    </section>
+
+    <footer class="app-footer">
+      <p>データはサーバーへ送信されません。端末のブラウザ内でのみ処理されます。</p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
